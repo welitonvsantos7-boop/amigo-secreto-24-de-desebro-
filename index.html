@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Secreto — 24 de Dezembro</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 16px;
+    }
+    .caixa {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 6px 0;
+      color: #0f172a;
+    }
+    .sub {
+      font-size: 14px;
+      color: #475569;
+      margin: 0 0 16px 0;
+    }
+    .busca {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-sizing: border-box;
+      margin-bottom: 14px;
+    }
+    .lista-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+    }
+    .nome {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .acoes {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .link-codigo {
+      display: inline-block;
+      background: #15803d;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    .link-codigo:hover {
+      background: #166534;
+    }
+    .link-codigo.usado,
+    .link-codigo.usado:hover {
+      background: #94a3b8;
+      color: #f8fafc;
+      cursor: not-allowed;
+    }
+    .btn-copiar-link {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copiar-link:hover {
+      background: #cbd5e1;
+    }
+    .tela-revelacao {
+      text-align: center;
+      padding: 16px 8px;
+    }
+    .etiqueta-codigo {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-family: monospace;
+      font-weight: bold;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .sorteado-destaque {
+      font-size: 28px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      border: 2px solid #86efac;
+      padding: 20px 14px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+    .bloqueado-caixa {
+      font-size: 17px;
+      font-weight: 700;
+      color: #991b1b;
+      background: #fee2e2;
+      border: 2px solid #fca5a5;
+      padding: 18px 14px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+    .aviso-privacidade {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+    .btn-voltar {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+    .rodape-admin {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #64748b;
+      gap: 10px;
+    }
+    .btn-reset {
+      background: transparent;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-reset:hover {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div class="caixa" id="app"></div>
+
+  <script>
+    const CHAVE_ABERTOS = "amigo_secreto_24_12_abertos_v4";
+    const CHAVE_TRAVA_LISTA = "amigo_secreto_24_12_lista_travada_v4";
+
+    const participantes = [
+      { nome: "Alexsandro", codigo: "AX3M7K", tirou: "Sebastiana" },
+      { nome: "Alisson", codigo: "AL6P9R", tirou: "Elisa" },
+      { nome: "Amanda", codigo: "AM2T5W", tirou: "Reginaldo" },
+      { nome: "Amanda do weliton", codigo: "AW8Q4Z", tirou: "Pedro" },
+      { nome: "Andresa do filo", codigo: "AF5B2Y", tirou: "Maria Alice" },
+      { nome: "Andressa", codigo: "AN9C6X", tirou: "Eduardo".replace("Eduardo", "Eduarda") },
+      { nome: "Antonio", codigo: "AT4D1L", tirou: "Lucineia" },
+      { nome: "Bruna", codigo: "BR7F8J", tirou: "Elias" },
+      { nome: "Camila", codigo: "CM1G3H", tirou: "Vilson" },
+      { nome: "Cecília", codigo: "CC5H7K", tirou: "Natan" },
+      { nome: "Davi", codigo: "DV9K2P", tirou: "Weliton" },
+      { nome: "Diego", codigo: "DG3L6S", tirou: "Zélia" },
+      { nome: "Eduarda", codigo: "ED7M1V", tirou: "João Pedro" },
+      { nome: "Eliane", codigo: "EL2N5B", tirou: "Renan" },
+      { nome: "Elias", codigo: "ES6P9N", tirou: "Marcos" },
+      { nome: "Eliel", codigo: "ET0Q4C", tirou: "Luiz Fernando" },
+      { nome: "Elisa", codigo: "EU4R8D", tirou: "Isis" },
+      { nome: "Emanuele", codigo: "EM8S3F", tirou: "Zeni" },
+      { nome: "Felipe", codigo: "FP2T7G", tirou: "Bruna" },
+      { nome: "Gisele", codigo: "GS6U1H", tirou: "Lucas" },
+      { nome: "Guilherme", codigo: "GL0V5J", tirou: "Camila" },
+      { nome: "Isis", codigo: "IS4W9K", tirou: "Pedro Henrique" },
+      { nome: "João Pedro", codigo: "JP8X4L", tirou: "Leandro" },
+      { nome: "Laura", codigo: "LR2Y7M", tirou: "Zenildo" },
+      { nome: "Leandro", codigo: "LD6Z2N", tirou: "Antonio" },
+      { nome: "Lucas", codigo: "LC0A6P", tirou: "Andressa" },
+      { nome: "Lucineia", codigo: "LN4B9R", tirou: "Maria vitória" },
+      { nome: "Lúcia", codigo: "LU8C3S", tirou: "Amanda do weliton" },
+      { nome: "Luiz Fernando", codigo: "LF3D7T", tirou: "Eliane" },
+      { nome: "Marcos", codigo: "MC7E1V", tirou: "Diego" },
+      { nome: "Maria Alice", codigo: "MB1F5W", tirou: "Alisson" },
+      { nome: "Maria vitória", codigo: "MV5G9X", tirou: "Gisele" },
+      { nome: "Natan", codigo: "NT9H2Y", tirou: "Rozeli" },
+      { nome: "Nelson", codigo: "NL3J6Z", tirou: "Tereza" },
+      { nome: "Pedro", codigo: "PD7K0A", tirou: "Alexsandro" },
+      { nome: "Pedro Henrique", codigo: "PH2L5B", tirou: "Thamiris" },
+      { nome: "Reginaldo", codigo: "RG6M9C", tirou: "Davi" },
+      { nome: "Renan", codigo: "RN0N3D", tirou: "Lúcia" },
+      { nome: "Rozeli", codigo: "RZ4P7F", tirou: "Emanuele" },
+      { nome: "Sebastiana", codigo: "SB8Q2G", tirou: "Andresa do filo" },
+      { nome: "Tereza", codigo: "TZ2R6H", tirou: "Cecília" },
+      { nome: "Thamiris", codigo: "TH6S0J", tirou: "Guilherme" },
+      { nome: "Vilson", codigo: "VL0T4K", tirou: "Amanda" },
+      { nome: "Weliton", codigo: "WL4U8L", tirou: "Felipe" },
+      { nome: "Zélia", codigo: "ZL8V2M", tirou: "Nelson" },
+      { nome: "Zeni", codigo: "ZN2W6N", tirou: "Eliel" },
+      { nome: "Zenildo", codigo: "ZD6X1P", tirou: "Laura" }
+    ];
+
+    const app = document.getElementById("app");
+
+    function lerAbertos() {
+      try {
+        const bruto = localStorage.getItem(CHAVE_ABERTOS);
+        const lista = bruto ? JSON.parse(bruto) : [];
+        return Array.isArray(lista) ? lista : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function salvarComoAberto(codigo) {
+      const codUpper = codigo.toUpperCase();
+      const abertos = lerAbertos();
+      if (!abertos.includes(codUpper)) {
+        abertos.push(codUpper);
+        try {
+          localStorage.setItem(CHAVE_ABERTOS, JSON.stringify(abertos));
+        } catch (e) {}
+      }
+    }
+
+    function foiAberto(codigo) {
+      return lerAbertos().includes(codigo.toUpperCase());
+    }
+
+    function travarListaNesteAparelho() {
+      try {
+        localStorage.setItem(CHAVE_TRAVA_LISTA, "sim");
+      } catch (e) {}
+    }
+
+    function listaEstaTravada() {
+      try {
+        return localStorage.getItem(CHAVE_TRAVA_LISTA) === "sim";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function resetarBloqueios() {
+      if (confirm("Deseja liberar novamente os códigos e a lista neste aparelho?")) {
+        try {
+          localStorage.removeItem(CHAVE_ABERTOS);
+          localStorage.removeItem(CHAVE_TRAVA_LISTA);
+        } catch (e) {}
+        renderizar();
+      }
+    }
+
+    function obterCodigoDaUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("c");
+    }
+
+    function abrirPessoa(codigo) {
+      travarListaNesteAparelho();
+      const url = new URL(window.location.href);
+      url.searchParams.set("c", codigo);
+      window.history.pushState({}, "", url);
+      renderizar();
+    }
+
+    function voltarParaInicio() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("c");
+      window.history.pushState({}, "", url);
+      renderizar();
+    }
+
+    function copiarLinkIndividual(pessoa, botao) {
+      const urlBase = window.location.origin + window.location.pathname;
+      const linkCompleto = `${urlBase}?c=${pessoa.codigo}`;
+      const textoWhatsApp = `*Amigo Secreto (24/12) — ${pessoa.nome}*\nAcesse pelo link para ver quem você tirou:\n${linkCompleto}`;
+      navigator.clipboard.writeText(textoWhatsApp);
+      const original = botao.textContent;
+      botao.textContent = "Copiado!";
+      setTimeout(() => { botao.textContent = original; }, 1500);
+    }
+
+    function renderizar() {
+      const codigoAtual = obterCodigoDaUrl();
+
+      if (codigoAtual) {
+        travarListaNesteAparelho();
+        const pessoa = participantes.find(p => p.codigo.toUpperCase() === codigoAtual.toUpperCase());
+
+        if (!pessoa) {
+          app.innerHTML = `
+            <div class="tela-revelacao">
+              <h1>Código não encontrado</h1>
+              <p class="sub">Verifique se o link enviado está completo.</p>
+              <button class="btn-voltar" onclick="voltarParaInicio()">Ok</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (foiAberto(pessoa.codigo)) {
+          app.innerHTML = `
+            <div class="tela-revelacao">
+              <div class="etiqueta-codigo">Código: ${pessoa.codigo}</div>
+              <h1>Olá, ${pessoa.nome}!</h1>
+              <div class="bloqueado-caixa">Este código já foi aberto neste aparelho e está bloqueado.</div>
+              <p class="aviso-privacidade">Para abrir outro participante que divide este celular, clique no link individual dele enviado no WhatsApp.</p>
+              <button class="btn-voltar" onclick="voltarParaInicio()">Fechar</button>
+            </div>
+          `;
+          return;
+        }
+
+        salvarComoAberto(pessoa.codigo);
+
+        app.innerHTML = `
+          <div class="tela-revelacao">
+            <div class="etiqueta-codigo">Código: ${pessoa.codigo}</div>
+            <h1>Olá, ${pessoa.nome}!</h1>
+            <p class="sub">O seu amigo secreto é:</p>
+            <div class="sorteado-destaque">${pessoa.tirou}</div>
+            <p class="aviso-privacidade">Este código foi registrado como usado e a lista geral foi bloqueada neste aparelho. Para abrir o sorteio de outra pessoa da família, use o link próprio dela.</p>
+            <button class="btn-voltar" onclick="voltarParaInicio()">Ocultar e Fechar</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (listaEstaTravada()) {
+        app.innerHTML = `
+          <div class="tela-revelacao">
+            <h1>Lista bloqueada neste aparelho</h1>
+            <div class="bloqueado-caixa">Este aparelho já abriu um código e não pode navegar na lista de outros participantes.</div>
+            <p class="aviso-privacidade">Se outra pessoa da família for ver neste mesmo celular, ela só poderá abrir o próprio código clicando no <strong>link individual</strong> dela.</p>
+            <div class="rodape-admin">
+              <span>Modo restrito ativo (47 participantes)</span>
+              <button class="btn-reset" onclick="resetarBloqueios()">Resetar aparelho</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      app.innerHTML = `
+        <h1>Amigo Secreto — 24 de Dezembro</h1>
+        <p class="sub">Ao abrir um código, este aparelho fica bloqueado para a lista e só abre novos códigos mediante <strong>link direto</strong>:</p>
+        <input type="text" id="campoBusca" class="busca" placeholder="Buscar nome..." oninput="filtrarLista()" />
+        <div id="containerLista"></div>
+        <div class="rodape-admin">
+          <span>47 participantes</span>
+          <button class="btn-reset" onclick="resetarBloqueios()">Resetar aparelho</button>
+        </div>
+      `;
+      filtrarLista();
+    }
+
+    function filtrarLista() {
+      const input = document.getElementById("campoBusca");
+      const termo = input ? input.value.trim().toLowerCase() : "";
+      const container = document.getElementById("containerLista");
+      if (!container) return;
+
+      container.innerHTML = "";
+      const filtrados = participantes.filter(p =>
+        p.nome.toLowerCase().includes(termo) || p.codigo.toLowerCase().includes(termo)
+      );
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `<p class="sub">Nenhum participante encontrado.</p>`;
+        return;
+      }
+
+      for (const p of filtrados) {
+        const jaUsado = foiAberto(p.codigo);
+
+        const item = document.createElement("div");
+        item.className = "lista-item";
+
+        const spanNome = document.createElement("span");
+        spanNome.className = "nome";
+        spanNome.textContent = p.nome;
+
+        const acoes = document.createElement("div");
+        acoes.className = "acoes";
+
+        const btnCopiar = document.createElement("button");
+        btnCopiar.className = "btn-copiar-link";
+        btnCopiar.textContent = "Copiar Link";
+        btnCopiar.onclick = () => copiarLinkIndividual(p, btnCopiar);
+
+        const linkAbrir = document.createElement("a");
+        linkAbrir.className = jaUsado ? "link-codigo usado" : "link-codigo";
+        linkAbrir.href = `?c=${p.codigo}`;
+        linkAbrir.textContent = jaUsado ? "JÁ ABERTO" : p.codigo;
+        linkAbrir.onclick = (e) => {
+          e.preventDefault();
+          abrirPessoa(p.codigo);
+        };
+
+        acoes.appendChild(btnCopiar);
+        acoes.appendChild(linkAbrir);
+        item.appendChild(spanNome);
+        item.appendChild(acoes);
+        container.appendChild(item);
+      }
+    }
+
+    window.addEventListener("popstate", renderizar);
+    renderizar();
+  </script>
+</body>
+</html>
